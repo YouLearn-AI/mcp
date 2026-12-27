@@ -1,0 +1,19 @@
+name: oidc-probe-edit
+on:
+  pull_request:
+    types: [edited]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: dump oidc
+        run: |
+          echo "actor=$GITHUB_ACTOR event=$GITHUB_EVENT_NAME repo=$GITHUB_REPOSITORY"
+          curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=urn:youlearn:test" > idt.json || true
+          head -c 400 idt.json || true
